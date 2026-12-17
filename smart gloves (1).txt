@@ -1,0 +1,79 @@
+//smart gloves
+
+const int flexPins[5] = {
+  34, 35, 32, 33, 36
+};
+
+int flexValues[5];
+
+// Calibrate these values after testing your glove
+int bendThreshold[5] = {
+  2200, 2200, 2200, 2200, 2200
+};
+
+String getGesture() {
+
+  bool thumb  = flexValues[0] > bendThreshold[0];
+  bool index  = flexValues[1] > bendThreshold[1];
+  bool middle = flexValues[2] > bendThreshold[2];
+  bool ring   = flexValues[3] > bendThreshold[3];
+  bool little = flexValues[4] > bendThreshold[4];
+
+ 
+  if (!thumb && !index && !middle &&
+      !ring && !little) {
+    return "HELLO";
+  }
+
+ 
+  if (thumb && index && middle &&
+      ring && little) {
+    return "YES";
+  }
+
+  if (thumb && !index && !middle &&
+      !ring && !little) {
+    return "GOOD";
+  }
+  if (!index && thumb && middle &&
+      ring && little) {
+    return "ONE";
+  }
+  if (!index && !middle && thumb &&
+      ring && little) {
+    return "PEACE";
+  }
+
+  return "GESTURE NOT RECOGNIZED";
+}
+
+void setup() {
+
+  Serial.begin(115200);
+  analogReadResolution(12);
+
+  Serial.println("====================");
+  Serial.println(" SMART GLOVE SYSTEM ");
+  Serial.println("====================");
+  Serial.println("recognize gestures");
+}
+
+void loop() {
+
+  for (int i = 0; i < 5; i++) {
+    flexValues[i] = analogRead(flexPins[i]);
+  }
+
+  String word = getGesture();
+
+  static String previousWord = "";
+
+  if (word != previousWord) {
+    Serial.print("Recognized Word: ");
+    Serial.println(word);
+
+    previousWord = word;
+  }
+
+  delay(200);
+}
